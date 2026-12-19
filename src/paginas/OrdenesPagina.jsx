@@ -51,6 +51,9 @@ function OrdenesPagina() {
   }
 
   const ordenadas = [...ordenes].sort((a, b) => b.id - a.id) // la más nueva primero
+  const totalCreadas = ordenes
+    .filter((o) => o.estado === 'CREADA')
+    .reduce((suma, o) => suma + (Number(o.total) || 0), 0)
 
   return (
     <>
@@ -66,6 +69,13 @@ function OrdenesPagina() {
           {aviso.texto}
         </div>
       )}
+
+      <div className="card text-bg-success mb-3">
+        <div className="card-body py-2 d-flex justify-content-between align-items-center">
+          <span className="small">Total órdenes CREADAS</span>
+          <span className="fs-5 fw-bold">{totalCreadas.toFixed(2)}</span>
+        </div>
+      </div>
 
       <label className="form-label" htmlFor="filtro-cliente">
         Filtrar por cliente

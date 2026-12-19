@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
-import { obtener } from '../api.js'
+import { cancelarOrden, obtener } from '../api.js'
 import EstadoOrden from '../components/EstadoOrden.jsx'
 
 function OrdenDetallePagina() {
   const { id } = useParams()
   const [orden, setOrden] = useState(null)
   const [error, setError] = useState(null)
+  const [cancelando, setCancelando] = useState(false)
 
   useEffect(() => {
     let activo = true
@@ -25,6 +26,29 @@ function OrdenDetallePagina() {
       activo = false
     }
   }, [id])
+
+  async function cancelar() {
+    if (!orden || cancelando) return
+    if (
+      !window.confirm(
+        `¿Cancelar la orden ${orden.id}? El stock vuelve a los productos.`
+      )
+    ) {
+      return
+    }
+
+    setCancelando(true)
+    try {
+      await cancelarOrden(orden.id)
+      const actualizada = await obtener('ordenes', id)
+      setOrden(actualizada)
+      setError(null)
+    } catch (e) {
+      setError(`No se pudo cancelar la orden ${id}: ${e.message}`)
+    } finally {
+      setCancelando(false)
+    }
+  }
 
   return (
     <>
@@ -49,6 +73,14 @@ function OrdenDetallePagina() {
             <div className="d-flex align-items-center gap-2 mb-2">
               <span className="fw-semibold">Estado:</span>
               <EstadoOrden estado={orden.estado} />
+              <button
+                type="button"
+                className="btn btn-sm btn-outline-danger ms-auto"
+                disabled={orden.estado === 'CANCELADA' || cancelando}
+                onClick={cancelar}
+              >
+                {cancelando ? 'Cancelando...' : 'Cancelar orden'}
+              </button>
             </div>
             <p className="mb-1">
               <strong>Cliente:</strong> {orden.cliente?.nombre ?? '—'} (

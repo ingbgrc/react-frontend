@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import { listar, crear } from '../api.js'
 
 function NuevaOrdenPagina() {
+  const navigate = useNavigate()
   const [clientes, setClientes] = useState([])
   const [productos, setProductos] = useState([])
   const [clienteId, setClienteId] = useState('')
@@ -10,6 +11,7 @@ function NuevaOrdenPagina() {
   const [cantidad, setCantidad] = useState(1)
   const [lineas, setLineas] = useState([])
   const [aviso, setAviso] = useState(null)
+  const [enviando, setEnviando] = useState(false)
 
   async function cargarProductos() {
     const lista = await listar('productos')
@@ -57,20 +59,18 @@ function NuevaOrdenPagina() {
 
   async function enviar(e) {
     e.preventDefault()
+    if (!clienteId || lineas.length === 0 || enviando) return
+
+    setEnviando(true)
     try {
       const orden = await crear('ordenes', {
         clienteId: Number(clienteId),
         items: lineas,
       })
-      setAviso({
-        tipo: 'success',
-        texto: `Orden ${orden.id} creada para ${orden.cliente.nombre}. Total: ${Number(orden.total).toFixed(2)}.`,
-      })
-      setLineas([])
-      setClienteId('')
-      await cargarProductos() // el stock bajó
+      navigate(`/ordenes/${orden.id}`)
     } catch (e) {
       setAviso({ tipo: 'danger', texto: e.message })
+      setEnviando(false)
     }
   }
 
@@ -204,9 +204,9 @@ function NuevaOrdenPagina() {
           <button
             type="submit"
             className="btn btn-success"
-            disabled={!clienteId || lineas.length === 0}
+            disabled={!clienteId || lineas.length === 0 || enviando}
           >
-            Crear orden
+            {enviando ? 'Creando...' : 'Crear orden'}
           </button>
         </div>
       </form>

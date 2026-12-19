@@ -11,20 +11,28 @@ function Tarjeta({ titulo, valor, color }) {
   )
 }
 
-function Resumen({ productos, clientes }) {
-  const unidades = productos.reduce((suma, p) => suma + p.stock, 0)
-  const stockBajo = productos.filter((p) => p.stock < 10).length
+function Resumen({ productos = [], clientes = [] }) {
+  const listaProductos = Array.isArray(productos) ? productos : []
+  const listaClientes = Array.isArray(clientes) ? clientes : []
+
+  const unidades = listaProductos.reduce(
+    (suma, p) => suma + (Number(p.stock) || 0),
+    0
+  )
+  const stockBajo = listaProductos.filter(
+    (p) => (Number(p.stock) || 0) < 10
+  ).length
 
   return (
     <div className="row g-3 mb-4">
-      <Tarjeta titulo="Productos" valor={productos.length} color="primary" />
+      <Tarjeta titulo="Productos" valor={listaProductos.length} color="primary" />
       <Tarjeta titulo="Unidades en stock" valor={unidades} color="success" />
       <Tarjeta
         titulo="Stock bajo"
         valor={stockBajo}
         color={stockBajo > 0 ? 'warning' : 'secondary'}
       />
-      <Tarjeta titulo="Clientes" valor={clientes.length} color="info" />
+      <Tarjeta titulo="Clientes" valor={listaClientes.length} color="info" />
     </div>
   )
 }

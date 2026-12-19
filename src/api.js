@@ -50,3 +50,13 @@ export function borrar(recurso, id) {
     method: 'DELETE',
   })
 }
+
+export function obtener(recurso, id) {
+  return pedir(`/${recurso}/${id}`)
+}
+
+export function cancelarOrden(id) {
+  return pedir(`/ordenes/${id}/cancelar`, {
+    method: 'PATCH',
+  })
+}
